@@ -6,9 +6,9 @@
 <title>Auto Invoice Generator</title>
 
 <!-- DOCX generator -->
-<!-- <script src="https://cdn.jsdelivr.net/npm/docx@9.5.1/build/index.umd.js"></script> -->
+<script src="https://cdn.jsdelivr.net/npm/docx@9.5.1/build/index.umd.js"></script>
    
-<script src="https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.min.js"></script>
+<!-- <script src="https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.min.js"></script -->
 
 <style>
     * {
@@ -592,23 +592,19 @@ function generatePreview() {
    DOCX GENERATION
 ========================================================= */
 
+/* =========================================================
+   DOCX GENERATION
+========================================================= */
 async function downloadDocx() {
-
     const status = document.getElementById("status");
-
     if (!currentInvoice) {
-
         generatePreview();
-
         if (!currentInvoice) {
             return;
         }
-
     }
 
-
     try {
-
         const {
             Document,
             Packer,
@@ -616,472 +612,186 @@ async function downloadDocx() {
             TextRun
         } = docx;
 
-
         const invoice = currentInvoice;
 
-
-        /*
-            Document settings roughly match the uploaded
-            invoice's A4 page and margins.
-        */
-
-        const document = new Document({
-
+        /* Document settings roughly match the uploaded invoice's A4 page and margins. */
+        // FIXED: Renamed from "document" to "doc" to avoid conflicting with the browser's global document object
+        const doc = new Document({
             sections: [{
-
                 properties: {
-
                     page: {
-
                         size: {
-
                             width: 11906,
                             height: 16838
-
                         },
-
                         margin: {
-
                             top: 1440,
                             right: 1440,
                             bottom: 1440,
                             left: 1440
-
                         }
-
                     }
-
                 },
 
-
                 children: [
-
-                    /*
-                        TITLE
-                    */
-
+                    /* TITLE */
                     new Paragraph({
-
                         alignment: "center",
-
-                        spacing: {
-                            after: 350
-                        },
-
+                        spacing: { after: 350 },
                         children: [
-
                             new TextRun({
-
                                 text: "Invoice Details",
-
                                 bold: true,
-
                                 underline: {},
-
                                 size: 28
-
                             })
-
                         ]
-
                     }),
 
-
-                    /*
-                        COMPANY
-                    */
-
+                    /* COMPANY */
                     new Paragraph({
-
                         children: [
-
                             new TextRun({
-
-                                text:
-                                    "R G BIOCOSMETIC PRIVATE LIMITED",
-
+                                text: "R G BIOCOSMETIC PRIVATE LIMITED",
                                 size: 22
-
                             })
-
                         ]
-
                     }),
 
-
                     new Paragraph({
-
                         children: [
-
                             new TextRun({
-
-                                text:
-                                    "C-65, C Block Road, Okhla Industrial Area Phase 1,",
-
+                                text: "C-65, C Block Road, Okhla Industrial Area Phase 1,",
                                 size: 22
-
                             })
-
                         ]
-
                     }),
 
-
                     new Paragraph({
-
                         children: [
-
                             new TextRun({
-
-                                text:
-                                    "New Delhi, South East Delhi, Delhi",
-
+                                text: "New Delhi, South East Delhi, Delhi",
                                 size: 22
-
                             })
-
                         ]
-
                     }),
 
-
                     new Paragraph({
-
                         children: [
-
                             new TextRun({
-
-                                text:
-                                    "07AACCR0721Q1Z8",
-
+                                text: "07AACCR0721Q1Z8",
                                 size: 22
-
                             })
-
                         ],
-
-                        spacing: {
-                            after: 250
-                        }
-
+                        spacing: { after: 250 }
                     }),
 
-
-                    /*
-                        PAYMENT TO
-                    */
-
+                    /* PAYMENT TO */
                     new Paragraph({
-
-                        spacing: {
-                            after: 80
-                        },
-
+                        spacing: { after: 80 },
                         children: [
-
                             new TextRun({
-
                                 text: "Payment To:",
-
                                 bold: true,
-
                                 underline: {},
-
                                 size: 22
-
                             })
-
                         ]
-
                     }),
 
-
-                    /*
-                        NAME
-                    */
-
+                    /* NAME */
                     new Paragraph({
-
                         children: [
-
-                            new TextRun({
-
-                                text: "Name: ",
-
-                                size: 22
-
-                            }),
-
-                            new TextRun({
-
-                                text: invoice.creatorName,
-
-                                size: 22
-
-                            })
-
+                            new TextRun({ text: "Name: ", size: 22 }),
+                            new TextRun({ text: invoice.creatorName, size: 22 })
                         ]
-
                     }),
 
-
-                    /*
-                        PAN
-                    */
-
+                    /* PAN */
                     new Paragraph({
-
                         children: [
-
-                            new TextRun({
-
-                                text: "PAN Card: ",
-
-                                size: 22
-
-                            }),
-
-                            new TextRun({
-
-                                text: invoice.pan,
-
-                                size: 22
-
-                            })
-
+                            new TextRun({ text: "PAN Card: ", size: 22 }),
+                            new TextRun({ text: invoice.pan, size: 22 })
                         ]
-
                     }),
 
-
-                    /*
-                        ACCOUNT
-                    */
-
+                    /* ACCOUNT */
                     new Paragraph({
-
                         children: [
-
-                            new TextRun({
-
-                                text: "Account Number: ",
-
-                                size: 22
-
-                            }),
-
-                            new TextRun({
-
-                                text: invoice.account,
-
-                                size: 22
-
-                            })
-
+                            new TextRun({ text: "Account Number: ", size: 22 }),
+                            new TextRun({ text: invoice.account, size: 22 })
                         ]
-
                     }),
 
-
-                    /*
-                        IFSC
-                    */
-
+                    /* IFSC */
                     new Paragraph({
-
                         children: [
-
-                            new TextRun({
-
-                                text: "IFSC Code: ",
-
-                                size: 22
-
-                            }),
-
-                            new TextRun({
-
-                                text: invoice.ifsc,
-
-                                size: 22
-
-                            })
-
+                            new TextRun({ text: "IFSC Code: ", size: 22 }),
+                            new TextRun({ text: invoice.ifsc, size: 22 })
                         ]
-
                     }),
 
-
-                    /*
-                        BANK
-                    */
-
+                    /* BANK */
                     new Paragraph({
-
                         children: [
-
-                            new TextRun({
-
-                                text: "Bank Name: ",
-
-                                size: 22
-
-                            }),
-
-                            new TextRun({
-
-                                text: invoice.bank,
-
-                                size: 22
-
-                            })
-
+                            new TextRun({ text: "Bank Name: ", size: 22 }),
+                            new TextRun({ text: invoice.bank, size: 22 })
                         ],
-
-                        spacing: {
-                            after: 300
-                        }
-
+                        spacing: { after: 300 }
                     }),
 
-
-                    /*
-                        DELIVERABLES
-                    */
-
+                    /* DELIVERABLES */
                     new Paragraph({
-
                         children: [
-
-                            new TextRun({
-
-                                text: "Deliverables: ",
-
-                                bold: true,
-
-                                size: 22
-
-                            }),
-
-                            new TextRun({
-
-                                text: invoice.deliverables,
-
-                                size: 22
-
-                            })
-
+                            new TextRun({ text: "Deliverables: ", bold: true, size: 22 }),
+                            new TextRun({ text: invoice.deliverables, size: 22 })
                         ],
-
-                        spacing: {
-                            after: 200
-                        }
-
+                        spacing: { after: 200 }
                     }),
 
-
-                    /*
-                        AMOUNT
-                    */
-
+                    /* AMOUNT */
                     new Paragraph({
-
                         children: [
-
-                            new TextRun({
-
-                                text: "Total Amount: ",
-
-                                bold: true,
-
-                                size: 22
-
-                            }),
-
-                            new TextRun({
-
-                                text: formatAmount(invoice.amount),
-
-                                size: 22
-
-                            })
-
+                            new TextRun({ text: "Total Amount: ", bold: true, size: 22 }),
+                            new TextRun({ text: formatAmount(invoice.amount), size: 22 })
                         ]
-
                     })
-
                 ]
-
             }]
-
         });
 
+        /* Convert DOCX to Blob */
+        // FIXED: Replaced "document" with "doc" here as well
+        const blob = await Packer.toBlob(doc);
 
-        /*
-            Convert DOCX to Blob
-        */
-
-        const blob = await Packer.toBlob(document);
-
-
-        /*
-            Filename
-        */
-
+        /* Filename */
         let filename = invoice.creatorName || "Creator";
-
-        filename = filename
-            .replace(/[\\/:*?"<>|]/g, "")
-            .trim();
-
+        filename = filename.replace(/[\\/:*?"<>|]/g, "").trim();
 
         if (!filename) {
             filename = "Creator";
         }
 
-
         filename += " - Invoice.docx";
 
-
-        /*
-            Download
-        */
-
+        /* Download */
         const url = URL.createObjectURL(blob);
-
-        const link = document.createElement("a");
-
+        const link = document.createElement("a"); // This now correctly references the browser DOM
         link.href = url;
-
         link.download = filename;
-
         document.body.appendChild(link);
-
         link.click();
-
         link.remove();
-
         URL.revokeObjectURL(url);
 
-
         status.className = "status success";
-
-        status.textContent =
-            "DOCX generated successfully: " + filename;
-
+        status.textContent = "DOCX generated successfully: " + filename;
     }
-
     catch(error) {
-
         console.error(error);
-
         status.className = "status error";
-
-        status.textContent =
-            "Could not generate DOCX: " + error.message;
-
+        status.textContent = "Could not generate DOCX: " + error.message;
     }
-
 }
 
 

@@ -4,14 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Namyaa Invoice Generator</title>
 
-<!-- DOCX Generator -->
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 
 <style>
-
 * {
     box-sizing: border-box;
 }
@@ -60,13 +57,14 @@ textarea {
     outline: none;
 }
 
-textarea:focus {
+textarea:focus,
+input:focus {
     border-color: #777;
 }
 
 .mapping-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 14px;
 }
 
@@ -117,6 +115,7 @@ button:hover {
     max-width: 794px;
     margin: auto;
     font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.55;
 }
 
 .invoice-title {
@@ -153,6 +152,27 @@ button:hover {
     font-weight: bold;
 }
 
+.editable {
+    display: inline-block;
+    min-width: 35px;
+    padding: 1px 3px;
+    border-bottom: 1px dashed #aaa;
+    outline: none;
+    white-space: pre-wrap;
+}
+
+.editable:focus {
+    background: #fff9df;
+    border-bottom: 1px solid #555;
+}
+
+.edit-hint {
+    color: #777;
+    font-size: 12px;
+    text-align: center;
+    margin: 12px 0 20px;
+}
+
 .status {
     margin-top: 15px;
     padding: 10px;
@@ -187,7 +207,6 @@ button:hover {
         grid-template-columns: 1fr;
     }
 }
-
 </style>
 </head>
 
@@ -198,7 +217,7 @@ button:hover {
     <h1>Namyaa Invoice Generator</h1>
 
     <div class="subtitle">
-        Paste the complete Airtable Markdown table below. No sorting or cleaning required.
+        Paste the complete Airtable row below. Edit invoice details before downloading.
     </div>
 
     <!-- SECTION 1 -->
@@ -209,7 +228,7 @@ button:hover {
 
         <textarea
             id="airtableData"
-            placeholder="Copy the complete Airtable row/table and paste it here..."
+            placeholder="Copy the complete Airtable row and paste it here..."
         ></textarea>
 
         <div style="margin-top:14px;">
@@ -236,44 +255,39 @@ button:hover {
         <h3>2. Column Mapping</h3>
 
         <p style="color:#666;font-size:13px;">
-            Enter the Airtable column number. Numbering starts from 1.
+            Spreadsheet cell references are used. You can change them if needed.
         </p>
 
         <div class="mapping-grid">
 
             <div class="field">
-                <label>Creator Name</label>
-                <input id="colCreatorName" type="number" value="40">
+                <label>Name</label>
+                <input id="colName" type="text" value="AK">
             </div>
 
             <div class="field">
-                <label>PAN</label>
-                <input id="colPan" type="number" value="39">
+                <label>PAN Card</label>
+                <input id="colPan" type="text" value="AJ">
             </div>
 
             <div class="field">
                 <label>Account Number</label>
-                <input id="colAccount" type="number" value="41">
+                <input id="colAccount" type="text" value="AL">
             </div>
 
             <div class="field">
-                <label>IFSC</label>
-                <input id="colIfsc" type="number" value="42">
-            </div>
-
-            <div class="field">
-                <label>Bank Name</label>
-                <input id="colBank" type="number" value="29">
+                <label>IFSC Code</label>
+                <input id="colIfsc" type="text" value="AM">
             </div>
 
             <div class="field">
                 <label>Deliverables</label>
-                <input id="colDeliverables" type="number" value="12">
+                <input id="colDeliverables" type="text" value="K">
             </div>
 
             <div class="field">
                 <label>Total Amount</label>
-                <input id="colAmount" type="number" value="43">
+                <input id="colAmount" type="text" value="AR">
             </div>
 
         </div>
@@ -286,6 +300,10 @@ button:hover {
     <div class="card">
 
         <h3>3. Invoice Preview</h3>
+
+        <p class="edit-hint">
+            Click any invoice value to edit it directly.
+        </p>
 
         <div class="preview" id="invoicePreview">
 
@@ -310,33 +328,33 @@ button:hover {
             </div>
 
             <div class="invoice-line">
-                Name: <span id="previewName">—</span>
+                Name:
+                <span class="editable" id="previewName" contenteditable="true">—</span>
             </div>
 
             <div class="invoice-line">
-                PAN Card: <span id="previewPan">—</span>
+                PAN Card:
+                <span class="editable" id="previewPan" contenteditable="true">—</span>
             </div>
 
             <div class="invoice-line">
-                Account Number: <span id="previewAccount">—</span>
+                Account Number:
+                <span class="editable" id="previewAccount" contenteditable="true">—</span>
             </div>
 
             <div class="invoice-line">
-                IFSC Code: <span id="previewIfsc">—</span>
-            </div>
-
-            <div class="invoice-line">
-                Bank Name: <span id="previewBank">—</span>
+                IFSC Code:
+                <span class="editable" id="previewIfsc" contenteditable="true">—</span>
             </div>
 
             <div class="invoice-line deliverables">
                 Deliverables:
-                <span id="previewDeliverables">—</span>
+                <span class="editable" id="previewDeliverables" contenteditable="true">—</span>
             </div>
 
             <div class="invoice-line amount">
                 Total Amount:
-                <span id="previewAmount">—</span>
+                <span class="editable" id="previewAmount" contenteditable="true">—</span>
             </div>
 
         </div>
@@ -364,6 +382,32 @@ let currentInvoice = null;
 
 
 /* =========================================================
+   SPREADSHEET CELL REFERENCE TO COLUMN NUMBER
+========================================================= */
+
+function cellToNumber(cell) {
+
+    cell = cell.trim().toUpperCase();
+
+    if (!/^[A-Z]+$/.test(cell)) {
+        throw new Error("Invalid spreadsheet cell reference: " + cell);
+    }
+
+    let number = 0;
+
+    for (let i = 0; i < cell.length; i++) {
+
+        number = number * 26 +
+            (cell.charCodeAt(i) - 64);
+
+    }
+
+    return number;
+
+}
+
+
+/* =========================================================
    COLUMN CONFIGURATION
 ========================================================= */
 
@@ -371,79 +415,62 @@ function getColumnMappings() {
 
     return {
 
-        creatorName: getNumber("colCreatorName"),
-        pan: getNumber("colPan"),
-        account: getNumber("colAccount"),
-        ifsc: getNumber("colIfsc"),
-        bank: getNumber("colBank"),
-        deliverables: getNumber("colDeliverables"),
-        amount: getNumber("colAmount")
+        name: cellToNumber(
+            document.getElementById("colName").value
+        ),
+
+        pan: cellToNumber(
+            document.getElementById("colPan").value
+        ),
+
+        account: cellToNumber(
+            document.getElementById("colAccount").value
+        ),
+
+        ifsc: cellToNumber(
+            document.getElementById("colIfsc").value
+        ),
+
+        deliverables: cellToNumber(
+            document.getElementById("colDeliverables").value
+        ),
+
+        amount: cellToNumber(
+            document.getElementById("colAmount").value
+        )
 
     };
 
 }
 
 
-function getNumber(id) {
-
-    const value = parseInt(
-        document.getElementById(id).value,
-        10
-    );
-
-    if (!Number.isInteger(value) || value < 1) {
-        throw new Error("Invalid column number.");
-    }
-
-    return value;
-
-}
-
-
 /* =========================================================
-   MARKDOWN TABLE PARSER
+   TAB-SEPARATED AIRTABLE ROW PARSER
 ========================================================= */
 
 function parseAirtableRow(raw) {
 
-    const lines = raw
-        .replace(/\r/g, "")
-        .split("\n")
-        .map(line => line.trim())
-        .filter(Boolean);
+    // Remove Windows carriage returns.
+    raw = raw.replace(/\r/g, "");
 
-    // Find actual data rows, ignoring Markdown separator rows.
-    const dataLines = lines.filter(line => {
+    // Remove only trailing line breaks.
+    // Do not trim the complete row because empty final cells matter.
+    raw = raw.replace(/[\n]+$/, "");
 
-        if (!line.startsWith("|")) {
-            return false;
-        }
+    // Get the first non-empty data line.
+    const lines = raw.split("\n");
 
-        // Ignore rows containing only Markdown separators.
-        if (/^\|[\s|:-]+\|$/.test(line)) {
-            return false;
-        }
+    const dataLine = lines.find(line =>
+        line.trim().length > 0
+    );
 
-        return true;
-
-    });
-
-    if (dataLines.length === 0) {
-        throw new Error("No valid Markdown table row found.");
+    if (!dataLine) {
+        throw new Error("Please paste a valid Airtable row.");
     }
 
-    // Use the first actual data row.
-    const dataLine = dataLines[0];
-
-    // Remove only the outer table pipes.
-    const cleanedLine = dataLine
-        .replace(/^\|/, "")
-        .replace(/\|$/, "");
-
-    // Preserve empty columns.
-    const columns = cleanedLine
-        .split("|")
-        .map(value => value.trim());
+    // Split using TAB.
+    // Empty cells are preserved.
+    const columns = dataLine.split("\t");
 
     return columns;
 
@@ -451,7 +478,7 @@ function parseAirtableRow(raw) {
 
 
 /* =========================================================
-   GET COLUMN
+   GET COLUMN VALUE
 ========================================================= */
 
 function getColumn(columns, columnNumber) {
@@ -479,15 +506,15 @@ function formatAmount(value) {
 
     value = value.trim();
 
-    let numeric = value
+    const numeric = value
         .replace(/INR/gi, "")
         .replace(/₹/g, "")
         .replace(/,/g, "")
         .trim();
 
-    let number = parseFloat(numeric);
+    const number = Number(numeric);
 
-    if (isNaN(number)) {
+    if (!Number.isFinite(number)) {
         return value;
     }
 
@@ -514,16 +541,40 @@ function generatePreview() {
         const raw = document.getElementById("airtableData").value;
 
         if (!raw.trim()) {
-            throw new Error("Please paste the Airtable table first.");
+            throw new Error("Please paste the Airtable row first.");
         }
 
         const columns = parseAirtableRow(raw);
 
         const mapping = getColumnMappings();
 
+        // Validate that all requested cells exist.
+        const highestColumn = Math.max(
+            mapping.name,
+            mapping.pan,
+            mapping.account,
+            mapping.ifsc,
+            mapping.deliverables,
+            mapping.amount
+        );
+
+        if (columns.length < highestColumn) {
+
+            throw new Error(
+                "Only " + columns.length +
+                " columns detected. Cell " +
+                Object.keys(mapping).find(key =>
+                    mapping[key] === highestColumn
+                ) +
+                " requires column " + highestColumn +
+                ". Please check the pasted row."
+            );
+
+        }
+
         const invoice = {
 
-            creatorName: getColumn(columns, mapping.creatorName),
+            name: getColumn(columns, mapping.name),
 
             pan: getColumn(columns, mapping.pan),
 
@@ -531,22 +582,19 @@ function generatePreview() {
 
             ifsc: getColumn(columns, mapping.ifsc),
 
-            bank: getColumn(columns, mapping.bank),
-
             deliverables: getColumn(columns, mapping.deliverables),
 
             amount: getColumn(columns, mapping.amount)
 
         };
 
-
         currentInvoice = invoice;
 
 
-        // Update preview
+        // Update editable preview.
 
         document.getElementById("previewName").textContent =
-            invoice.creatorName || "—";
+            invoice.name || "—";
 
         document.getElementById("previewPan").textContent =
             invoice.pan || "—";
@@ -557,9 +605,6 @@ function generatePreview() {
         document.getElementById("previewIfsc").textContent =
             invoice.ifsc || "—";
 
-        document.getElementById("previewBank").textContent =
-            invoice.bank || "—";
-
         document.getElementById("previewDeliverables").textContent =
             invoice.deliverables || "—";
 
@@ -567,14 +612,12 @@ function generatePreview() {
             formatAmount(invoice.amount) || "—";
 
 
-        // Success message
-
         status.className = "status success";
 
         status.textContent =
             "Invoice generated successfully. " +
             columns.length +
-            " Airtable columns detected.";
+            " columns detected. You can now edit the invoice.";
 
     }
 
@@ -587,6 +630,31 @@ function generatePreview() {
         status.textContent = error.message;
 
     }
+
+}
+
+
+/* =========================================================
+   GET EDITED VALUES FROM PREVIEW
+========================================================= */
+
+function getEditedInvoice() {
+
+    return {
+
+        name: document.getElementById("previewName").innerText.trim(),
+
+        pan: document.getElementById("previewPan").innerText.trim(),
+
+        account: document.getElementById("previewAccount").innerText.trim(),
+
+        ifsc: document.getElementById("previewIfsc").innerText.trim(),
+
+        deliverables: document.getElementById("previewDeliverables").innerText.trim(),
+
+        amount: document.getElementById("previewAmount").innerText.trim()
+
+    };
 
 }
 
@@ -611,6 +679,9 @@ async function downloadDocx() {
 
     try {
 
+        // Get the latest edited invoice values.
+        const invoice = getEditedInvoice();
+
         const {
             Document,
             Packer,
@@ -618,10 +689,6 @@ async function downloadDocx() {
             TextRun
         } = docx;
 
-        const invoice = currentInvoice;
-
-
-        // Create document
 
         const doc = new Document({
 
@@ -646,7 +713,6 @@ async function downloadDocx() {
                     }
 
                 },
-
 
                 children: [
 
@@ -694,7 +760,6 @@ async function downloadDocx() {
 
                     }),
 
-
                     new Paragraph({
 
                         children: [
@@ -710,7 +775,6 @@ async function downloadDocx() {
 
                     }),
 
-
                     new Paragraph({
 
                         children: [
@@ -725,7 +789,6 @@ async function downloadDocx() {
                         ]
 
                     }),
-
 
                     new Paragraph({
 
@@ -752,7 +815,7 @@ async function downloadDocx() {
                     new Paragraph({
 
                         spacing: {
-                            after: 80
+                            after: 100
                         },
 
                         children: [
@@ -783,7 +846,7 @@ async function downloadDocx() {
                             }),
 
                             new TextRun({
-                                text: invoice.creatorName,
+                                text: invoice.name === "—" ? "" : invoice.name,
                                 size: 22
                             })
 
@@ -804,7 +867,7 @@ async function downloadDocx() {
                             }),
 
                             new TextRun({
-                                text: invoice.pan,
+                                text: invoice.pan === "—" ? "" : invoice.pan,
                                 size: 22
                             })
 
@@ -813,7 +876,7 @@ async function downloadDocx() {
                     }),
 
 
-                    // ACCOUNT
+                    // ACCOUNT NUMBER
 
                     new Paragraph({
 
@@ -825,7 +888,7 @@ async function downloadDocx() {
                             }),
 
                             new TextRun({
-                                text: invoice.account,
+                                text: invoice.account === "—" ? "" : invoice.account,
                                 size: 22
                             })
 
@@ -838,6 +901,10 @@ async function downloadDocx() {
 
                     new Paragraph({
 
+                        spacing: {
+                            after: 300
+                        },
+
                         children: [
 
                             new TextRun({
@@ -846,32 +913,7 @@ async function downloadDocx() {
                             }),
 
                             new TextRun({
-                                text: invoice.ifsc,
-                                size: 22
-                            })
-
-                        ]
-
-                    }),
-
-
-                    // BANK
-
-                    new Paragraph({
-
-                        spacing: {
-                            after: 300
-                        },
-
-                        children: [
-
-                            new TextRun({
-                                text: "Bank Name: ",
-                                size: 22
-                            }),
-
-                            new TextRun({
-                                text: invoice.bank,
+                                text: invoice.ifsc === "—" ? "" : invoice.ifsc,
                                 size: 22
                             })
 
@@ -897,7 +939,7 @@ async function downloadDocx() {
                             }),
 
                             new TextRun({
-                                text: invoice.deliverables,
+                                text: invoice.deliverables === "—" ? "" : invoice.deliverables,
                                 size: 22
                             })
 
@@ -919,7 +961,7 @@ async function downloadDocx() {
                             }),
 
                             new TextRun({
-                                text: formatAmount(invoice.amount),
+                                text: invoice.amount === "—" ? "" : invoice.amount,
                                 size: 22
                             })
 
@@ -934,14 +976,14 @@ async function downloadDocx() {
         });
 
 
-        // Convert DOCX to Blob
+        // Generate DOCX blob.
 
         const blob = await Packer.toBlob(doc);
 
 
-        // Filename
+        // Create filename.
 
-        let filename = invoice.creatorName || "Creator";
+        let filename = invoice.name || "Creator";
 
         filename = filename
             .replace(/[\\/:*?"<>|]/g, "")
@@ -954,7 +996,7 @@ async function downloadDocx() {
         filename += " - Invoice.docx";
 
 
-        // Download
+        // Download file.
 
         const url = URL.createObjectURL(blob);
 
@@ -970,7 +1012,6 @@ async function downloadDocx() {
 
         link.remove();
 
-        // Revoke after browser has had time to start the download.
         setTimeout(() => URL.revokeObjectURL(url), 1000);
 
 
@@ -1013,21 +1054,21 @@ function clearAll() {
 
     document.getElementById("previewIfsc").textContent = "—";
 
-    document.getElementById("previewBank").textContent = "—";
-
     document.getElementById("previewDeliverables").textContent = "—";
 
     document.getElementById("previewAmount").textContent = "—";
 
-    document.getElementById("status").className = "status";
+    const status = document.getElementById("status");
 
-    document.getElementById("status").textContent = "";
+    status.className = "status";
+
+    status.textContent = "";
 
 }
 
 
 /* =========================================================
-   CTRL + ENTER = GENERATE
+   CTRL + ENTER = GENERATE PREVIEW
 ========================================================= */
 
 document

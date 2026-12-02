@@ -1,197 +1,190 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Auto Invoice Generator</title>
+<title>Namyaa Invoice Generator</title>
 
 <!-- DOCX generator -->
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 
 <style>
-    * {
-        box-sizing: border-box;
-    }
+* {
+    box-sizing: border-box;
+}
 
-    body {
-        margin: 0;
-        font-family: Arial, Helvetica, sans-serif;
-        background: #f4f5f7;
-        color: #222;
-    }
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f5f7;
+    color: #222;
+}
 
-    .container {
-        max-width: 1100px;
-        margin: 40px auto;
-        padding: 0 20px;
-    }
+.container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
 
-    h1 {
-        margin-bottom: 6px;
-        font-size: 28px;
-    }
+h1 {
+    margin-bottom: 6px;
+    font-size: 28px;
+}
 
-    .subtitle {
-        color: #666;
-        margin-bottom: 28px;
-    }
+.subtitle {
+    color: #666;
+    margin-bottom: 28px;
+}
 
-    .card {
-        background: #fff;
-        border-radius: 12px;
-        padding: 24px;
-        margin-bottom: 20px;
-        box-shadow: 0 2px 10px rgba(0,0,0,.06);
-    }
+.card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.06);
+}
 
-    textarea {
-        width: 100%;
-        min-height: 220px;
-        resize: vertical;
-        border: 1px solid #d5d7db;
-        border-radius: 8px;
-        padding: 14px;
-        font-family: Consolas, monospace;
-        font-size: 13px;
-        line-height: 1.5;
-        outline: none;
-    }
+textarea {
+    width: 100%;
+    min-height: 220px;
+    resize: vertical;
+    border: 1px solid #d5d7db;
+    border-radius: 8px;
+    padding: 14px;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    outline: none;
+}
 
-    textarea:focus {
-        border-color: #777;
-    }
+textarea:focus {
+    border-color: #777;
+}
 
+.mapping-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+
+.field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.field input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d5d7db;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+button {
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.primary {
+    background: #111;
+    color: #fff;
+}
+
+.secondary {
+    background: #e9eaec;
+    color: #222;
+    margin-left: 8px;
+}
+
+button:hover {
+    opacity: .88;
+}
+
+.preview {
+    background: #fff;
+    border: 1px solid #ddd;
+    min-height: 500px;
+    padding: 55px;
+    max-width: 794px;
+    margin: auto;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.invoice-title {
+    text-align: center;
+    font-size: 19px;
+    font-weight: bold;
+    text-decoration: underline;
+    margin-bottom: 30px;
+}
+
+.company {
+    line-height: 1.55;
+    margin-bottom: 25px;
+}
+
+.payment-title {
+    font-weight: bold;
+    text-decoration: underline;
+    margin-bottom: 10px;
+}
+
+.invoice-line {
+    margin: 8px 0;
+    line-height: 1.45;
+}
+
+.deliverables {
+    margin-top: 25px;
+    font-weight: bold;
+}
+
+.amount {
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.status {
+    margin-top: 15px;
+    padding: 10px;
+    border-radius: 7px;
+    display: none;
+}
+
+.success {
+    display: block;
+    background: #e9f7ef;
+    color: #176b3a;
+}
+
+.error {
+    display: block;
+    background: #fdecec;
+    color: #a32020;
+}
+
+@media(max-width: 800px) {
     .mapping-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 14px;
-    }
-
-    .field label {
-        display: block;
-        font-size: 13px;
-        font-weight: 600;
-        margin-bottom: 6px;
-    }
-
-    .field input {
-        width: 100%;
-        padding: 10px;
-        border: 1px solid #d5d7db;
-        border-radius: 7px;
-        font-size: 14px;
-    }
-
-    button {
-        border: 0;
-        border-radius: 8px;
-        padding: 12px 18px;
-        cursor: pointer;
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-    .primary {
-        background: #111;
-        color: #fff;
-    }
-
-    .secondary {
-        background: #e9eaec;
-        color: #222;
-        margin-left: 8px;
-    }
-
-    button:hover {
-        opacity: .88;
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .preview {
-        background: #fff;
-        border: 1px solid #ddd;
-        min-height: 500px;
-        padding: 55px;
-        max-width: 794px;
-        margin: auto;
-        font-family: Arial, Helvetica, sans-serif;
+        padding: 30px;
     }
+}
 
-    .invoice-title {
-        text-align: center;
-        font-size: 19px;
-        font-weight: bold;
-        text-decoration: underline;
-        margin-bottom: 30px;
+@media(max-width: 500px) {
+    .mapping-grid {
+        grid-template-columns: 1fr;
     }
-
-    .company {
-        line-height: 1.55;
-        margin-bottom: 25px;
-    }
-
-    .payment-title {
-        font-weight: bold;
-        text-decoration: underline;
-        margin-bottom: 10px;
-    }
-
-    .invoice-line {
-        margin: 8px 0;
-        line-height: 1.45;
-    }
-
-    .label {
-        font-weight: normal;
-    }
-
-    .value {
-        font-weight: normal;
-    }
-
-    .deliverables {
-        margin-top: 25px;
-        font-weight: bold;
-    }
-
-    .amount {
-        margin-top: 10px;
-        font-weight: bold;
-    }
-
-    .status {
-        margin-top: 15px;
-        padding: 10px;
-        border-radius: 7px;
-        display: none;
-    }
-
-    .success {
-        display: block;
-        background: #e9f7ef;
-        color: #176b3a;
-    }
-
-    .error {
-        display: block;
-        background: #fdecec;
-        color: #a32020;
-    }
-
-    @media(max-width: 800px) {
-        .mapping-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-
-        .preview {
-            padding: 30px;
-        }
-    }
-
-    @media(max-width: 500px) {
-        .mapping-grid {
-            grid-template-columns: 1fr;
-        }
-    }
+}
 </style>
 </head>
 
@@ -200,10 +193,12 @@
 <div class="container">
 
     <h1>Namyaa Invoice Generator</h1>
+
     <div class="subtitle">
         Paste the complete Airtable row below. No sorting or cleaning required.
     </div>
 
+    <!-- INPUT -->
     <div class="card">
 
         <h3>1. Paste Airtable Row</h3>
@@ -214,6 +209,7 @@
         ></textarea>
 
         <div style="margin-top:14px;">
+
             <button class="primary" onclick="generatePreview()">
                 Generate Preview
             </button>
@@ -221,13 +217,14 @@
             <button class="secondary" onclick="clearAll()">
                 Clear
             </button>
+
         </div>
 
         <div id="status" class="status"></div>
 
     </div>
 
-
+    <!-- COLUMN MAPPING -->
     <div class="card">
 
         <h3>2. Column Mapping</h3>
@@ -240,44 +237,44 @@
 
             <div class="field">
                 <label>Creator Name</label>
-                <input id="colCreatorName" type="number" value="33">
+                <input id="colCreatorName" type="number" value="33" min="1">
             </div>
 
             <div class="field">
                 <label>PAN</label>
-                <input id="colPan" type="number" value="32">
+                <input id="colPan" type="number" value="32" min="1">
             </div>
 
             <div class="field">
                 <label>Account Number</label>
-                <input id="colAccount" type="number" value="36">
+                <input id="colAccount" type="number" value="36" min="1">
             </div>
 
             <div class="field">
                 <label>IFSC</label>
-                <input id="colIfsc" type="number" value="37">
+                <input id="colIfsc" type="number" value="37" min="1">
             </div>
 
             <div class="field">
                 <label>Bank Name</label>
-                <input id="colBank" type="number" value="35">
+                <input id="colBank" type="number" value="35" min="1">
             </div>
 
             <div class="field">
                 <label>Deliverables</label>
-                <input id="colDeliverables" type="number" value="8">
+                <input id="colDeliverables" type="number" value="8" min="1">
             </div>
 
             <div class="field">
                 <label>Total Amount</label>
-                <input id="colAmount" type="number" value="28">
+                <input id="colAmount" type="number" value="28" min="1">
             </div>
 
         </div>
 
     </div>
 
-
+    <!-- INVOICE PREVIEW -->
     <div class="card">
 
         <h3>3. Invoice Preview</h3>
@@ -332,9 +329,11 @@
         </div>
 
         <div style="margin-top:20px;text-align:center;">
+
             <button class="primary" onclick="downloadDocx()">
                 Download DOCX
             </button>
+
         </div>
 
     </div>
@@ -372,9 +371,9 @@ function getColumnMappings() {
 
 function getNumber(id) {
 
-    const value = parseInt(document.getElementById(id).value);
+    const value = parseInt(document.getElementById(id).value, 10);
 
-    if (!value || value < 1) {
+    if (!Number.isInteger(value) || value < 1) {
         throw new Error("Invalid column number.");
     }
 
@@ -384,47 +383,166 @@ function getNumber(id) {
 
 
 /* =========================================================
-   AIRTABLE ROW PARSER
+   MARKDOWN TABLE PARSER
 ========================================================= */
 
 /*
-    Airtable copies rows as TAB-SEPARATED values.
+   Supports:
 
-    IMPORTANT:
-    We DO NOT filter empty values.
+   | 11 | jia bajaj | | HR Cream | Approved |
+   | -: | -------- | - | ------- | -------- |
 
-    This is what keeps:
-    
-    COLUMN 1
-    COLUMN 2
-    COLUMN 3
-    ...
-    
-    correctly aligned even when there are blank Airtable fields.
+   Features:
+   - Removes outer pipe characters.
+   - Preserves empty columns.
+   - Ignores Markdown separator rows.
+   - Supports escaped pipes (\|).
+   - Supports multiple data rows.
+   - Keeps HTML tags such as <br> inside cells.
 */
 
-function parseAirtableRow(raw) {
+
+function splitMarkdownRow(line) {
+
+    line = line.trim();
+
+    // Remove outer Markdown pipes only.
+    if (line.startsWith("|")) {
+        line = line.slice(1);
+    }
+
+    if (line.endsWith("|")) {
+        line = line.slice(0, -1);
+    }
+
+    const columns = [];
+
+    let current = "";
+    let escaped = false;
+
+    for (let i = 0; i < line.length; i++) {
+
+        const char = line[i];
+
+        if (escaped) {
+            current += char;
+            escaped = false;
+            continue;
+        }
+
+        if (char === "\\") {
+            escaped = true;
+            continue;
+        }
+
+        if (char === "|") {
+            columns.push(current.trim());
+            current = "";
+        } else {
+            current += char;
+        }
+
+    }
+
+    if (escaped) {
+        current += "\\";
+    }
+
+    columns.push(current.trim());
+
+    return columns;
+
+}
+
+
+function isMarkdownSeparatorRow(columns) {
+
+    if (!columns.length) {
+        return false;
+    }
+
+    return columns.every(cell => {
+        return /^:?-{3,}:?$/.test(cell.trim());
+    });
+
+}
+
+
+function parseMarkdownTable(raw) {
+
+    const lines = raw
+        .replace(/\r/g, "")
+        .split("\n")
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
+
+    const rows = [];
+
+    for (const line of lines) {
+
+        if (!line.includes("|")) {
+            continue;
+        }
+
+        const columns = splitMarkdownRow(line);
+
+        // Ignore Markdown formatting/separator rows.
+        if (isMarkdownSeparatorRow(columns)) {
+            continue;
+        }
+
+        rows.push(columns);
+
+    }
+
+    if (rows.length === 0) {
+        throw new Error("No valid Markdown table row detected.");
+    }
+
+    return rows;
+
+}
+
+
+/* =========================================================
+   TAB-SEPARATED PARSER
+========================================================= */
+
+function parseTabSeparated(raw) {
 
     raw = raw.replace(/\r/g, "");
 
-    /*
-        Usually Airtable uses tabs.
-
-        We only remove the final newline.
-        Empty fields in the middle are preserved.
-    */
-
     raw = raw.replace(/\n$/, "");
 
-    let columns = raw.split("\t");
+    return raw.split("\t");
 
-    /*
-        Sometimes data may have multiple spaces instead of tabs.
-        We intentionally do NOT split on spaces because creator
-        names, addresses and descriptions contain spaces.
-    */
+}
 
-    return columns;
+
+/* =========================================================
+   AUTO DETECT DATA FORMAT
+========================================================= */
+
+function parseAirtableRow(raw) {
+
+    raw = raw.trim();
+
+    if (!raw) {
+        throw new Error("Please paste the Airtable row first.");
+    }
+
+    // Detect Markdown table format.
+    if (raw.includes("|")) {
+
+        const rows = parseMarkdownTable(raw);
+
+        // Generate invoice from the first data row.
+        return rows[0];
+
+    }
+
+    // Otherwise use the original TSV format.
+    return parseTabSeparated(raw);
 
 }
 
@@ -457,15 +575,6 @@ function formatAmount(value) {
     }
 
     value = value.trim();
-
-    /*
-        Examples:
-
-        INR3,000.00
-        ₹3,000
-        3000
-        INR 3,000
-    */
 
     let numeric = value
         .replace(/INR/gi, "")
@@ -509,36 +618,25 @@ function generatePreview() {
 
         const invoice = {
 
-            creatorName:
-                getColumn(columns, mapping.creatorName),
+            creatorName: getColumn(columns, mapping.creatorName),
 
-            pan:
-                getColumn(columns, mapping.pan),
+            pan: getColumn(columns, mapping.pan),
 
-            account:
-                getColumn(columns, mapping.account),
+            account: getColumn(columns, mapping.account),
 
-            ifsc:
-                getColumn(columns, mapping.ifsc),
+            ifsc: getColumn(columns, mapping.ifsc),
 
-            bank:
-                getColumn(columns, mapping.bank),
+            bank: getColumn(columns, mapping.bank),
 
-            deliverables:
-                getColumn(columns, mapping.deliverables),
+            deliverables: getColumn(columns, mapping.deliverables),
 
-            amount:
-                getColumn(columns, mapping.amount)
+            amount: getColumn(columns, mapping.amount)
 
         };
 
-
         currentInvoice = invoice;
 
-
-        /*
-            Update preview
-        */
+        // Update preview.
 
         document.getElementById("previewName").textContent =
             invoice.creatorName || "—";
@@ -561,10 +659,7 @@ function generatePreview() {
         document.getElementById("previewAmount").textContent =
             formatAmount(invoice.amount) || "—";
 
-
-        /*
-            Success message
-        */
+        // Success message.
 
         status.className = "status success";
 
@@ -576,6 +671,8 @@ function generatePreview() {
     }
 
     catch(error) {
+
+        currentInvoice = null;
 
         status.className = "status error";
 
@@ -590,19 +687,26 @@ function generatePreview() {
    DOCX GENERATION
 ========================================================= */
 
-/* =========================================================
-   DOCX GENERATION
-========================================================= */
 async function downloadDocx() {
+
     const status = document.getElementById("status");
+
     if (!currentInvoice) {
+
         generatePreview();
+
         if (!currentInvoice) {
             return;
         }
+
     }
 
     try {
+
+        if (typeof docx === "undefined") {
+            throw new Error("DOCX library failed to load. Check your internet connection.");
+        }
+
         const {
             Document,
             Packer,
@@ -612,159 +716,307 @@ async function downloadDocx() {
 
         const invoice = currentInvoice;
 
-        /* Document settings roughly match the uploaded invoice's A4 page and margins. */
-        // FIXED: Renamed from "document" to "doc" to avoid conflicting with the browser's global document object
         const doc = new Document({
+
             sections: [{
+
                 properties: {
+
                     page: {
+
                         size: {
                             width: 11906,
                             height: 16838
                         },
+
                         margin: {
                             top: 1440,
                             right: 1440,
                             bottom: 1440,
                             left: 1440
                         }
+
                     }
+
                 },
 
                 children: [
+
                     /* TITLE */
+
                     new Paragraph({
+
                         alignment: "center",
-                        spacing: { after: 350 },
+
+                        spacing: {
+                            after: 350
+                        },
+
                         children: [
+
                             new TextRun({
+
                                 text: "Invoice Details",
                                 bold: true,
                                 underline: {},
                                 size: 28
+
                             })
+
                         ]
+
                     }),
 
                     /* COMPANY */
+
                     new Paragraph({
+
                         children: [
+
                             new TextRun({
                                 text: "R G BIOCOSMETIC PRIVATE LIMITED",
                                 size: 22
                             })
+
                         ]
+
                     }),
 
                     new Paragraph({
+
                         children: [
+
                             new TextRun({
                                 text: "C-65, C Block Road, Okhla Industrial Area Phase 1,",
                                 size: 22
                             })
+
                         ]
+
                     }),
 
                     new Paragraph({
+
                         children: [
+
                             new TextRun({
                                 text: "New Delhi, South East Delhi, Delhi",
                                 size: 22
                             })
+
                         ]
+
                     }),
 
                     new Paragraph({
+
                         children: [
+
                             new TextRun({
                                 text: "07AACCR0721Q1Z8",
                                 size: 22
                             })
+
                         ],
-                        spacing: { after: 250 }
+
+                        spacing: {
+                            after: 250
+                        }
+
                     }),
 
                     /* PAYMENT TO */
+
                     new Paragraph({
-                        spacing: { after: 80 },
+
+                        spacing: {
+                            after: 80
+                        },
+
                         children: [
+
                             new TextRun({
+
                                 text: "Payment To:",
                                 bold: true,
                                 underline: {},
                                 size: 22
+
                             })
+
                         ]
+
                     }),
 
                     /* NAME */
+
                     new Paragraph({
+
                         children: [
-                            new TextRun({ text: "Name: ", size: 22 }),
-                            new TextRun({ text: invoice.creatorName, size: 22 })
+
+                            new TextRun({
+                                text: "Name: ",
+                                size: 22
+                            }),
+
+                            new TextRun({
+                                text: invoice.creatorName,
+                                size: 22
+                            })
+
                         ]
+
                     }),
 
                     /* PAN */
+
                     new Paragraph({
+
                         children: [
-                            new TextRun({ text: "PAN Card: ", size: 22 }),
-                            new TextRun({ text: invoice.pan, size: 22 })
+
+                            new TextRun({
+                                text: "PAN Card: ",
+                                size: 22
+                            }),
+
+                            new TextRun({
+                                text: invoice.pan,
+                                size: 22
+                            })
+
                         ]
+
                     }),
 
                     /* ACCOUNT */
+
                     new Paragraph({
+
                         children: [
-                            new TextRun({ text: "Account Number: ", size: 22 }),
-                            new TextRun({ text: invoice.account, size: 22 })
+
+                            new TextRun({
+                                text: "Account Number: ",
+                                size: 22
+                            }),
+
+                            new TextRun({
+                                text: invoice.account,
+                                size: 22
+                            })
+
                         ]
+
                     }),
 
                     /* IFSC */
+
                     new Paragraph({
+
                         children: [
-                            new TextRun({ text: "IFSC Code: ", size: 22 }),
-                            new TextRun({ text: invoice.ifsc, size: 22 })
+
+                            new TextRun({
+                                text: "IFSC Code: ",
+                                size: 22
+                            }),
+
+                            new TextRun({
+                                text: invoice.ifsc,
+                                size: 22
+                            })
+
                         ]
+
                     }),
 
                     /* BANK */
+
                     new Paragraph({
+
                         children: [
-                            new TextRun({ text: "Bank Name: ", size: 22 }),
-                            new TextRun({ text: invoice.bank, size: 22 })
+
+                            new TextRun({
+                                text: "Bank Name: ",
+                                size: 22
+                            }),
+
+                            new TextRun({
+                                text: invoice.bank,
+                                size: 22
+                            })
+
                         ],
-                        spacing: { after: 300 }
+
+                        spacing: {
+                            after: 300
+                        }
+
                     }),
 
                     /* DELIVERABLES */
+
                     new Paragraph({
+
                         children: [
-                            new TextRun({ text: "Deliverables: ", bold: true, size: 22 }),
-                            new TextRun({ text: invoice.deliverables, size: 22 })
+
+                            new TextRun({
+                                text: "Deliverables: ",
+                                bold: true,
+                                size: 22
+                            }),
+
+                            new TextRun({
+                                text: invoice.deliverables,
+                                size: 22
+                            })
+
                         ],
-                        spacing: { after: 200 }
+
+                        spacing: {
+                            after: 200
+                        }
+
                     }),
 
                     /* AMOUNT */
+
                     new Paragraph({
+
                         children: [
-                            new TextRun({ text: "Total Amount: ", bold: true, size: 22 }),
-                            new TextRun({ text: formatAmount(invoice.amount), size: 22 })
+
+                            new TextRun({
+                                text: "Total Amount: ",
+                                bold: true,
+                                size: 22
+                            }),
+
+                            new TextRun({
+                                text: formatAmount(invoice.amount),
+                                size: 22
+                            })
+
                         ]
+
                     })
+
                 ]
+
             }]
+
         });
 
-        /* Convert DOCX to Blob */
-        // FIXED: Replaced "document" with "doc" here as well
+
+        /* CONVERT DOCX TO BLOB */
+
         const blob = await Packer.toBlob(doc);
 
-        /* Filename */
+
+        /* FILENAME */
+
         let filename = invoice.creatorName || "Creator";
-        filename = filename.replace(/[\\/:*?"<>|]/g, "").trim();
+
+        filename = filename
+            .replace(/[\\/:*?"<>|]/g, "")
+            .trim();
 
         if (!filename) {
             filename = "Creator";
@@ -772,24 +1024,45 @@ async function downloadDocx() {
 
         filename += " - Invoice.docx";
 
-        /* Download */
+
+        /* DOWNLOAD */
+
         const url = URL.createObjectURL(blob);
-        const link = document.createElement("a"); // This now correctly references the browser DOM
+
+        const link = document.createElement("a");
+
         link.href = url;
+
         link.download = filename;
+
         document.body.appendChild(link);
+
         link.click();
+
         link.remove();
-        URL.revokeObjectURL(url);
+
+        // Release URL after the browser has started the download.
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
 
         status.className = "status success";
-        status.textContent = "DOCX generated successfully: " + filename;
+
+        status.textContent =
+            "DOCX generated successfully: " + filename;
+
     }
+
     catch(error) {
+
         console.error(error);
+
         status.className = "status error";
-        status.textContent = "Could not generate DOCX: " + error.message;
+
+        status.textContent =
+            "Could not generate DOCX: " + error.message;
+
     }
+
 }
 
 
@@ -804,11 +1077,17 @@ function clearAll() {
     currentInvoice = null;
 
     document.getElementById("previewName").textContent = "—";
+
     document.getElementById("previewPan").textContent = "—";
+
     document.getElementById("previewAccount").textContent = "—";
+
     document.getElementById("previewIfsc").textContent = "—";
+
     document.getElementById("previewBank").textContent = "—";
+
     document.getElementById("previewDeliverables").textContent = "";
+
     document.getElementById("previewAmount").textContent = "—";
 
     document.getElementById("status").className = "status";
@@ -836,3 +1115,4 @@ document
 
 </body>
 </html>
+```

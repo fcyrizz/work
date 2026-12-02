@@ -1,14 +1,17 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Namyaa Invoice Generator</title>
 
-<!-- DOCX generator -->
+<!-- DOCX Generator -->
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 
 <style>
+
 * {
     box-sizing: border-box;
 }
@@ -184,6 +187,7 @@ button:hover {
         grid-template-columns: 1fr;
     }
 }
+
 </style>
 </head>
 
@@ -194,17 +198,18 @@ button:hover {
     <h1>Namyaa Invoice Generator</h1>
 
     <div class="subtitle">
-        Paste the complete Airtable row below. No sorting or cleaning required.
+        Paste the complete Airtable Markdown table below. No sorting or cleaning required.
     </div>
 
-    <!-- INPUT -->
+    <!-- SECTION 1 -->
+
     <div class="card">
 
         <h3>1. Paste Airtable Row</h3>
 
         <textarea
             id="airtableData"
-            placeholder="Copy the entire Airtable row and paste it here..."
+            placeholder="Copy the complete Airtable row/table and paste it here..."
         ></textarea>
 
         <div style="margin-top:14px;">
@@ -223,7 +228,9 @@ button:hover {
 
     </div>
 
-    <!-- COLUMN MAPPING -->
+
+    <!-- SECTION 2 -->
+
     <div class="card">
 
         <h3>2. Column Mapping</h3>
@@ -236,44 +243,46 @@ button:hover {
 
             <div class="field">
                 <label>Creator Name</label>
-                <input id="colCreatorName" type="number" value="33" min="1">
+                <input id="colCreatorName" type="number" value="40">
             </div>
 
             <div class="field">
                 <label>PAN</label>
-                <input id="colPan" type="number" value="32" min="1">
+                <input id="colPan" type="number" value="39">
             </div>
 
             <div class="field">
                 <label>Account Number</label>
-                <input id="colAccount" type="number" value="36" min="1">
+                <input id="colAccount" type="number" value="41">
             </div>
 
             <div class="field">
                 <label>IFSC</label>
-                <input id="colIfsc" type="number" value="37" min="1">
+                <input id="colIfsc" type="number" value="42">
             </div>
 
             <div class="field">
                 <label>Bank Name</label>
-                <input id="colBank" type="number" value="35" min="1">
+                <input id="colBank" type="number" value="29">
             </div>
 
             <div class="field">
                 <label>Deliverables</label>
-                <input id="colDeliverables" type="number" value="8" min="1">
+                <input id="colDeliverables" type="number" value="12">
             </div>
 
             <div class="field">
                 <label>Total Amount</label>
-                <input id="colAmount" type="number" value="28" min="1">
+                <input id="colAmount" type="number" value="43">
             </div>
 
         </div>
 
     </div>
 
-    <!-- INVOICE PREVIEW -->
+
+    <!-- SECTION 3 -->
+
     <div class="card">
 
         <h3>3. Invoice Preview</h3>
@@ -285,10 +294,15 @@ button:hover {
             </div>
 
             <div class="company">
+
                 <strong>R G BIOCOSMETIC PRIVATE LIMITED</strong><br>
+
                 C-65, C Block Road, Okhla Industrial Area Phase 1,<br>
+
                 New Delhi, South East Delhi, Delhi<br>
+
                 07AACCR0721Q1Z8
+
             </div>
 
             <div class="payment-title">
@@ -317,7 +331,7 @@ button:hover {
 
             <div class="invoice-line deliverables">
                 Deliverables:
-                <span id="previewDeliverables"></span>
+                <span id="previewDeliverables">—</span>
             </div>
 
             <div class="invoice-line amount">
@@ -356,6 +370,7 @@ let currentInvoice = null;
 function getColumnMappings() {
 
     return {
+
         creatorName: getNumber("colCreatorName"),
         pan: getNumber("colPan"),
         account: getNumber("colAccount"),
@@ -363,6 +378,7 @@ function getColumnMappings() {
         bank: getNumber("colBank"),
         deliverables: getNumber("colDeliverables"),
         amount: getNumber("colAmount")
+
     };
 
 }
@@ -370,7 +386,10 @@ function getColumnMappings() {
 
 function getNumber(id) {
 
-    const value = parseInt(document.getElementById(id).value, 10);
+    const value = parseInt(
+        document.getElementById(id).value,
+        10
+    );
 
     if (!Number.isInteger(value) || value < 1) {
         throw new Error("Invalid column number.");
@@ -385,163 +404,48 @@ function getNumber(id) {
    MARKDOWN TABLE PARSER
 ========================================================= */
 
-/*
-   Supports:
-
-   | 11 | jia bajaj | | HR Cream | Approved |
-   | -: | -------- | - | ------- | -------- |
-
-   Features:
-   - Removes outer pipe characters.
-   - Preserves empty columns.
-   - Ignores Markdown separator rows.
-   - Supports escaped pipes (\|).
-   - Supports multiple data rows.
-   - Keeps HTML tags such as <br> inside cells.
-*/
-
-
-function splitMarkdownRow(line) {
-
-    line = line.trim();
-
-    // Remove outer Markdown pipes only.
-    if (line.startsWith("|")) {
-        line = line.slice(1);
-    }
-
-    if (line.endsWith("|")) {
-        line = line.slice(0, -1);
-    }
-
-    const columns = [];
-
-    let current = "";
-    let escaped = false;
-
-    for (let i = 0; i < line.length; i++) {
-
-        const char = line[i];
-
-        if (escaped) {
-            current += char;
-            escaped = false;
-            continue;
-        }
-
-        if (char === "\\") {
-            escaped = true;
-            continue;
-        }
-
-        if (char === "|") {
-            columns.push(current.trim());
-            current = "";
-        } else {
-            current += char;
-        }
-
-    }
-
-    if (escaped) {
-        current += "\\";
-    }
-
-    columns.push(current.trim());
-
-    return columns;
-
-}
-
-
-function isMarkdownSeparatorRow(columns) {
-
-    if (!columns.length) {
-        return false;
-    }
-
-    return columns.every(cell => {
-        return /^:?-{3,}:?$/.test(cell.trim());
-    });
-
-}
-
-
-function parseMarkdownTable(raw) {
+function parseAirtableRow(raw) {
 
     const lines = raw
         .replace(/\r/g, "")
         .split("\n")
         .map(line => line.trim())
-        .filter(line => line.length > 0);
+        .filter(Boolean);
 
-    const rows = [];
+    // Find actual data rows, ignoring Markdown separator rows.
+    const dataLines = lines.filter(line => {
 
-    for (const line of lines) {
-
-        if (!line.includes("|")) {
-            continue;
+        if (!line.startsWith("|")) {
+            return false;
         }
 
-        const columns = splitMarkdownRow(line);
-
-        // Ignore Markdown formatting/separator rows.
-        if (isMarkdownSeparatorRow(columns)) {
-            continue;
+        // Ignore rows containing only Markdown separators.
+        if (/^\|[\s|:-]+\|$/.test(line)) {
+            return false;
         }
 
-        rows.push(columns);
+        return true;
 
+    });
+
+    if (dataLines.length === 0) {
+        throw new Error("No valid Markdown table row found.");
     }
 
-    if (rows.length === 0) {
-        throw new Error("No valid Markdown table row detected.");
-    }
+    // Use the first actual data row.
+    const dataLine = dataLines[0];
 
-    return rows;
+    // Remove only the outer table pipes.
+    const cleanedLine = dataLine
+        .replace(/^\|/, "")
+        .replace(/\|$/, "");
 
-}
+    // Preserve empty columns.
+    const columns = cleanedLine
+        .split("|")
+        .map(value => value.trim());
 
-
-/* =========================================================
-   TAB-SEPARATED PARSER
-========================================================= */
-
-function parseTabSeparated(raw) {
-
-    raw = raw.replace(/\r/g, "");
-
-    raw = raw.replace(/\n$/, "");
-
-    return raw.split("\t");
-
-}
-
-
-/* =========================================================
-   AUTO DETECT DATA FORMAT
-========================================================= */
-
-function parseAirtableRow(raw) {
-
-    raw = raw.trim();
-
-    if (!raw) {
-        throw new Error("Please paste the Airtable row first.");
-    }
-
-    // Detect Markdown table format.
-    if (raw.includes("|")) {
-
-        const rows = parseMarkdownTable(raw);
-
-        // Generate invoice from the first data row.
-        return rows[0];
-
-    }
-
-    // Otherwise use the original TSV format.
-    return parseTabSeparated(raw);
+    return columns;
 
 }
 
@@ -588,8 +492,10 @@ function formatAmount(value) {
     }
 
     return "₹" + number.toLocaleString("en-IN", {
+
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
+
     });
 
 }
@@ -608,7 +514,7 @@ function generatePreview() {
         const raw = document.getElementById("airtableData").value;
 
         if (!raw.trim()) {
-            throw new Error("Please paste the Airtable row first.");
+            throw new Error("Please paste the Airtable table first.");
         }
 
         const columns = parseAirtableRow(raw);
@@ -633,9 +539,11 @@ function generatePreview() {
 
         };
 
+
         currentInvoice = invoice;
 
-        // Update preview.
+
+        // Update preview
 
         document.getElementById("previewName").textContent =
             invoice.creatorName || "—";
@@ -658,7 +566,8 @@ function generatePreview() {
         document.getElementById("previewAmount").textContent =
             formatAmount(invoice.amount) || "—";
 
-        // Success message.
+
+        // Success message
 
         status.className = "status success";
 
@@ -702,10 +611,6 @@ async function downloadDocx() {
 
     try {
 
-        if (typeof docx === "undefined") {
-            throw new Error("DOCX library failed to load. Check your internet connection.");
-        }
-
         const {
             Document,
             Packer,
@@ -714,6 +619,9 @@ async function downloadDocx() {
         } = docx;
 
         const invoice = currentInvoice;
+
+
+        // Create document
 
         const doc = new Document({
 
@@ -739,9 +647,10 @@ async function downloadDocx() {
 
                 },
 
+
                 children: [
 
-                    /* TITLE */
+                    // TITLE
 
                     new Paragraph({
 
@@ -766,65 +675,79 @@ async function downloadDocx() {
 
                     }),
 
-                    /* COMPANY */
+
+                    // COMPANY
 
                     new Paragraph({
 
                         children: [
 
                             new TextRun({
+
                                 text: "R G BIOCOSMETIC PRIVATE LIMITED",
+                                bold: true,
                                 size: 22
+
                             })
 
                         ]
 
                     }),
 
+
                     new Paragraph({
 
                         children: [
 
                             new TextRun({
+
                                 text: "C-65, C Block Road, Okhla Industrial Area Phase 1,",
                                 size: 22
+
                             })
 
                         ]
 
                     }),
 
+
                     new Paragraph({
 
                         children: [
 
                             new TextRun({
+
                                 text: "New Delhi, South East Delhi, Delhi",
                                 size: 22
+
                             })
 
                         ]
 
                     }),
 
+
                     new Paragraph({
-
-                        children: [
-
-                            new TextRun({
-                                text: "07AACCR0721Q1Z8",
-                                size: 22
-                            })
-
-                        ],
 
                         spacing: {
                             after: 250
-                        }
+                        },
+
+                        children: [
+
+                            new TextRun({
+
+                                text: "07AACCR0721Q1Z8",
+                                size: 22
+
+                            })
+
+                        ]
 
                     }),
 
-                    /* PAYMENT TO */
+
+                    // PAYMENT TO
 
                     new Paragraph({
 
@@ -847,7 +770,8 @@ async function downloadDocx() {
 
                     }),
 
-                    /* NAME */
+
+                    // NAME
 
                     new Paragraph({
 
@@ -867,7 +791,8 @@ async function downloadDocx() {
 
                     }),
 
-                    /* PAN */
+
+                    // PAN
 
                     new Paragraph({
 
@@ -887,7 +812,8 @@ async function downloadDocx() {
 
                     }),
 
-                    /* ACCOUNT */
+
+                    // ACCOUNT
 
                     new Paragraph({
 
@@ -907,7 +833,8 @@ async function downloadDocx() {
 
                     }),
 
-                    /* IFSC */
+
+                    // IFSC
 
                     new Paragraph({
 
@@ -927,9 +854,14 @@ async function downloadDocx() {
 
                     }),
 
-                    /* BANK */
+
+                    // BANK
 
                     new Paragraph({
+
+                        spacing: {
+                            after: 300
+                        },
 
                         children: [
 
@@ -943,17 +875,18 @@ async function downloadDocx() {
                                 size: 22
                             })
 
-                        ],
-
-                        spacing: {
-                            after: 300
-                        }
+                        ]
 
                     }),
 
-                    /* DELIVERABLES */
+
+                    // DELIVERABLES
 
                     new Paragraph({
+
+                        spacing: {
+                            after: 200
+                        },
 
                         children: [
 
@@ -968,15 +901,12 @@ async function downloadDocx() {
                                 size: 22
                             })
 
-                        ],
-
-                        spacing: {
-                            after: 200
-                        }
+                        ]
 
                     }),
 
-                    /* AMOUNT */
+
+                    // AMOUNT
 
                     new Paragraph({
 
@@ -1004,12 +934,12 @@ async function downloadDocx() {
         });
 
 
-        /* CONVERT DOCX TO BLOB */
+        // Convert DOCX to Blob
 
         const blob = await Packer.toBlob(doc);
 
 
-        /* FILENAME */
+        // Filename
 
         let filename = invoice.creatorName || "Creator";
 
@@ -1024,7 +954,7 @@ async function downloadDocx() {
         filename += " - Invoice.docx";
 
 
-        /* DOWNLOAD */
+        // Download
 
         const url = URL.createObjectURL(blob);
 
@@ -1040,7 +970,7 @@ async function downloadDocx() {
 
         link.remove();
 
-        // Release URL after the browser has started the download.
+        // Revoke after browser has had time to start the download.
         setTimeout(() => URL.revokeObjectURL(url), 1000);
 
 
@@ -1085,11 +1015,13 @@ function clearAll() {
 
     document.getElementById("previewBank").textContent = "—";
 
-    document.getElementById("previewDeliverables").textContent = "";
+    document.getElementById("previewDeliverables").textContent = "—";
 
     document.getElementById("previewAmount").textContent = "—";
 
     document.getElementById("status").className = "status";
+
+    document.getElementById("status").textContent = "";
 
 }
 
